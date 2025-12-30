@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股海飆揚💹友情大考驗</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        .question-box {
+            display: none;
+            text-align: left;
+        }
+        .question-box.active {
+            display: block;
+        }
+        .question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #34495e;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button.option-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: white;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        button.option-btn:hover {
+            background-color: #f9f9f9;
+            border-color: #bdc3c7;
+        }
+        button.option-btn.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        button.option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .result-box {
+            display: none;
+        }
+        .score {
+            font-size: 3em;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .comment {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #7f8c8d;
+        }
+        .progress {
+            margin-top: 20px;
+            color: #bdc3c7;
+            font-size: 0.8em;
+        }
+        .start-btn, .restart-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        .start-btn:hover, .restart-btn:hover {
+            background-color: #2980b9;
+        }
+        .explanation {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+            font-size: 0.9em;
+            color: #555;
+            display: none;
+        }
+        .next-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+            float: right;
+        }
+        .next-btn:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen">
+        <h1>股海飆揚💹友情大考驗</h1>
+        <p class="subtitle">林老師唯一Line群台股衝衝衝</p>
+        <p>你是核心成員還是路過的散戶？快來測試你對群組的了解程度！</p>
+        <button class="start-btn" onclick="startQuiz()">開始測驗</button>
+    </div>
+
+    <div id="quiz-container">
+        </div>
+
+    <div id="result-screen" class="result-box">
+        <h2>測驗結果</h2>
+        <div class="score" id="score-display">0</div>
+        <p class="comment" id="score-comment"></p>
+        <div id="wrong-answers-review" style="text-align: left; margin-top: 30px;"></div>
+        <button class="restart-btn" onclick="location.reload()">再玩一次</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "群組名稱由「林老師...」開頭的那個超長名稱，最初是誰改的？",
+            a: [
+                { text: "姿羽 (林老師本人)", correct: true },
+                { text: "書瑜 (老闆的小狗)", correct: false },
+                { text: "Josh (大奶罐)", correct: false },
+                { text: "蘭棋斯 (全肯定bot)", correct: false }
+            ],
+            exp: "姿羽為了讓大家看起來像是在討論股票（躲避老闆？），將群組改名為「股海飆揚💹林老師唯一Line群台股衝衝衝」。"
+        },
+        {
+            q: "Peggy (阿甜) 當初為了湊團購免運，想買的是什麼東西？",
+            a: [
+                { text: "草莓凍乾", correct: true },
+                { text: "芒果乾", correct: false },
+                { text: "衛生紙", correct: false },
+                { text: "寶可夢卡牌", correct: false }
+            ],
+            exp: "2024/05/20 的對話中，Peggy 說要兩包「草莓凍乾」來湊 399 免運。"
+        },
+        {
+            q: "在 TRPG 角色討論中，書瑜的角色「月見草」被大家公認像哪位動漫人物？",
+            a: [
+                { text: "蠟筆小新的松阪老師", correct: true },
+                { text: "航海王的娜美", correct: false },
+                { text: "鬼滅之刃的戀柱", correct: false },
+                { text: "真珠美人魚的露亞", correct: false }
+            ],
+            exp: "大家討論後覺得月見草那種愛慕虛榮、黑長直又有點傲嬌的設定，根本就是松阪老師本人。"
+        },
+        {
+            q: "群組裡誰被稱為「全肯定 bot」？",
+            a: [
+                { text: "蘭棋斯 (阿蘭)", correct: true },
+                { text: "Josh (坤)", correct: false },
+                { text: "書瑜 (檸檬)", correct: false },
+                { text: "Peggy (阿甜)", correct: false }
+            ],
+            exp: "阿蘭曾表示要當「全肯定 bot」，但內心 OS 常常是「場內全肯定，場外一定揍」。"
+        },
+        {
+            q: "姿羽的 TRPG 角色（詩人）想要養什麼寵物？",
+            a: [
+                { text: "蛇蛇 (白蛇)", correct: true },
+                { text: "狸貓", correct: false },
+                { text: "貓頭鷹", correct: false },
+                { text: "大奶罐", correct: false }
+            ],
+            exp: "姿羽表示想玩詩人然後可愛動物學院選「蛇蛇」。"
+        },
+        {
+            q: "誰在群組裡被戲稱為「老闆的小狗」？",
+            a: [
+                { text: "書瑜 (檸檬)", correct: true },
+                { text: "Peggy (阿甜)", correct: false },
+                { text: "姿羽 (小桃)", correct: false },
+                { text: "Josh (坤)", correct: false }
+            ],
+            exp: "書瑜經常在抱怨工作很累想辭職，但又乖乖去開會做事，被戲稱（或自稱）為老闆的小狗。"
+        },
+        {
+            q: "書瑜曾因為公司的 code 是誰寫的爛攤子而崩潰？",
+            a: [
+                { text: "家豪", correct: true },
+                { text: "志明", correct: false },
+                { text: "小王", correct: false },
+                { text: "阿強", correct: false }
+            ],
+            exp: "書瑜在維護舊專案時，發現許多 bug 都是一位叫「家豪」的前同事留下的，甚至還有「家豪彩蛋版本」。"
+        },
+        {
+            q: "群組裡的「喝水機器人」是由誰開發/設定的？",
+            a: [
+                { text: "蘭棋斯 (阿蘭)", correct: true },
+                { text: "Josh (坤)", correct: false },
+                { text: "書瑜 (檸檬)", correct: false },
+                { text: "姿羽 (小桃)", correct: false }
+            ],
+            exp: "阿蘭利用 Google Script 和 Line Notify 做了喝水提醒機器人，還會講「趙氏蠢豬，過來喝水」。"
+        },
+        {
+            q: "Josh (坤) 在群組裡的代表性寶可夢身分是？",
+            a: [
+                { text: "大奶罐", correct: true },
+                { text: "皮卡丘", correct: false },
+                { text: "妙蛙種子", correct: false },
+                { text: "噴火龍", correct: false }
+            ],
+            exp: "Josh 經常被連結到「大奶罐」，甚至被說想出來旅行尋找屬於自己的大奶罐。"
+        },
+        {
+            q: "書瑜 (檸檬) 曾去哪裡旅遊，結果遇到生理期只能在民宿睡覺？",
+            a: [
+                { text: "小琉球", correct: true },
+                { text: "澎湖", correct: false },
+                { text: "綠島", correct: false },
+                { text: "蘭嶼", correct: false }
+            ],
+            exp: "書瑜去小琉球原本要浮潛，結果生理期來，變成四天三夜的睡覺之旅。"
+        },
+        {
+            q: "誰是群組裡的「阿蘭爸爸」，經常被大家要求請客（雖然通常是被揍）？",
+            a: [
+                { text: "蘭棋斯", correct: true },
+                { text: "Josh", correct: false },
+                { text: "姿羽的爸爸", correct: false },
+                { text: "不存在這個人", correct: false }
+            ],
+            exp: "大家（特別是姿羽和書瑜）經常開玩笑叫阿蘭「阿蘭爸爸」並要求請客或資助。"
+        },
+        {
+            q: "姿羽去韓國看演唱會時，是去追哪個團體？",
+            a: [
+                { text: "ATEEZ (梯子)", correct: true },
+                { text: "BTS", correct: false },
+                { text: "BLACKPINK", correct: false },
+                { text: "EXO", correct: false }
+            ],
+            exp: "姿羽是 ATEEZ 的狂粉，還去韓國參加 Fan Meeting。"
+        },
+        {
+            q: "Peggy (阿甜) 曾因為什麼事情差點在健身房暈倒？",
+            a: [
+                { text: "久違運動做深蹲", correct: true },
+                { text: "看到帥哥教練", correct: false },
+                { text: "沒吃午餐餓昏", correct: false },
+                { text: "冷氣太強", correct: false }
+            ],
+            exp: "Peggy 曾分享太久沒運動，去健身房做深蹲結果眼前一片黑差點暈倒，最後躺在更衣室。"
+        },
+        {
+            q: "大家曾計畫要在哪裡「包棟」旅遊？",
+            a: [
+                { text: "宜蘭", correct: true },
+                { text: "台中", correct: false },
+                { text: "台南", correct: false },
+                { text: "墾丁", correct: false }
+            ],
+            exp: "群組討論要找 10-12 人的包棟民宿，地點鎖定在宜蘭（羅東附近），為了配合小沛的娘家。"
+        },
+        {
+            q: "「轉生成貓咪的大叔」這個梗圖主要是誰在群組分享並引發熱烈迴響？",
+            a: [
+                { text: "姿羽", correct: true },
+                { text: "蘭棋斯", correct: false },
+                { text: "Peggy", correct: false },
+                { text: "Josh", correct: false }
+            ],
+            exp: "姿羽分享了 FB 上「轉生成貓咪的大叔」漫畫，大家覺得裡面的大叔貓咪行為跟他們（特別是阿蘭/Josh）很像。"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userAnswers = [];
+
+    // Shuffle questions
+    questions.sort(() => Math.random() - 0.5);
+
+    function startQuiz() {
+        document.getElementById('start-screen').style.display = 'none';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+
+        if (currentQuestion >= questions.length) {
+            showResult();
+            return;
+        }
+
+        const q = questions[currentQuestion];
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question-box active';
+        
+        let html = `<div class="progress">問題 ${currentQuestion + 1} / ${questions.length}</div>`;
+        html += `<div class="question-text">${q.q}</div>`;
+        html += `<div class="options">`;
+        
+        // Shuffle options but keep track of correct one
+        const options = [...q.a].sort(() => Math.random() - 0.5);
+        
+        options.forEach((opt, index) => {
+            html += `<button class="option-btn" onclick="checkAnswer(${index}, ${opt.correct}, this)">${opt.text}</button>`;
+        });
+        
+        html += `</div>`;
+        html += `<div id="exp-${currentQuestion}" class="explanation">${q.exp}</div>`;
+        html += `<button id="next-btn-${currentQuestion}" class="next-btn" onclick="nextQuestion()">下一題</button>`;
+
+        qDiv.innerHTML = html;
+        container.appendChild(qDiv);
+    }
+
+    function checkAnswer(selectedIndex, isCorrect, btnElement) {
+        // Disable all buttons
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (isCorrect) {
+            btnElement.classList.add('correct');
+            score++;
+        } else {
+            btnElement.classList.add('wrong');
+            // Highlight the correct one
+            // We need to find which button has the correct text, but since I shuffled them in render, 
+            // I need to look at the DOM elements text content relative to the original question data? 
+            // Easier way: iterate buttons and check against original data? No, just loop and find the one that corresponds to true.
+            // Actually, in the render loop I passed `opt.correct`. Let's just find the button that would have been true.
+            // Since I didn't store the bool in the DOM, let's re-find it.
+            // Wait, I can just mark the correct one visually.
+            // Let's iterate buttons again.
+        }
+
+        // Highlight correct answer anyway
+        // Since I don't have easy access to the data structure from here without re-looping options...
+        // Let's just use the fact that I passed `opt.correct` to the onclick.
+        // I will modify the loop in renderQuestion to add a data attribute.
+        
+        const allBtns = document.querySelectorAll('.option-btn');
+        // Re-find correct button to highlight it green if user was wrong
+        // I need to know which button corresponds to the correct answer.
+        // Let's modify renderQuestion to add data-correct="true"
+    }
+
+    // Re-write renderQuestion to support highlighting correct answer
+    function renderQuestion() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+
+        if (currentQuestion >= questions.length) {
+            showResult();
+            return;
+        }
+
+        const q = questions[currentQuestion];
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question-box active';
+        
+        let html = `<div class="progress">問題 ${currentQuestion + 1} / ${questions.length}</div>`;
+        html += `<div class="question-text">${q.q}</div>`;
+        html += `<div class="options">`;
+        
+        const options = [...q.a].sort(() => Math.random() - 0.5);
+        
+        options.forEach((opt) => {
+            html += `<button class="option-btn" data-correct="${opt.correct}" onclick="handleAnswer(this)">${opt.text}</button>`;
+        });
+        
+        html += `</div>`;
+        html += `<div id="exp-box" class="explanation"><strong>解析：</strong><br>${q.exp}</div>`;
+        html += `<button id="next-btn" class="next-btn" onclick="nextQuestion()">下一題</button>`;
+
+        qDiv.innerHTML = html;
+        container.appendChild(qDiv);
+    }
+
+    function handleAnswer(btn) {
+        const isCorrect = btn.getAttribute('data-correct') === 'true';
+        const buttons = document.querySelectorAll('.option-btn');
+        
+        buttons.forEach(b => {
+            b.disabled = true;
+            if (b.getAttribute('data-correct') === 'true') {
+                b.classList.add('correct');
+            }
+        });
+
+        if (!isCorrect) {
+            btn.classList.add('wrong');
+        } else {
+            score++;
+        }
+        
+        // Save result
+        userAnswers.push({
+            question: questions[currentQuestion].q,
+            isCorrect: isCorrect,
+            explanation: questions[currentQuestion].exp
+        });
+
+        document.getElementById('exp-box').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        renderQuestion();
+    }
+
+    function showResult() {
+        const container = document.getElementById('quiz-container');
+        container.style.display = 'none';
+        
+        const resultScreen = document.getElementById('result-screen');
+        resultScreen.style.display = 'block';
+        
+        const finalScore = Math.round((score / questions.length) * 100);
+        document.getElementById('score-display').innerText = finalScore + '分';
+        
+        let comment = '';
+        if (finalScore === 100) {
+            comment = "太神了！你就是林老師本人吧！全肯定大師！";
+        } else if (finalScore >= 80) {
+            comment = "你是核心成員！連「家豪」的 code 都看過的那種！";
+        } else if (finalScore >= 60) {
+            comment = "你是資深潛水員，雖然沒發言但都有在看！";
+        } else if (finalScore >= 40) {
+            comment = "你是剛進群的路人吧？還不快去補爬文！";
+        } else {
+            comment = "你是不是走錯群組了？這是詐騙股票群嗎？";
+        }
+        document.getElementById('score-comment').innerText = comment;
+
+        // Show wrong answers review (optional, but good for "Friendship Test")
+        // ... simplified for this version
+    }
+</script>
+
+</body>
+</html>
